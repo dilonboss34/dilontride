@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DILON Analysis - سیستەمی شیکاری بازاڕ</title>
+    <meta name="description" content="پێشکەوتووترین سیستەمی شیکاری و سیگناڵی بازاڕ بۆ پۆکێت ئۆپشن">
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Noto+Sans+Arabic:wght@300;400;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="dark-theme">
+    <div class="app-container">
+        <!-- Background Glow -->
+        <div class="glow-sphere sphere-1"></div>
+        <div class="glow-sphere sphere-2"></div>
+
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fas fa-chart-line-up"></i>
+                <h2>DILON<span>AI</span></h2>
+            </div>
+
+            <nav class="nav-menu">
+                <div class="nav-item active" data-tab="dashboard">
+                    <i class="fas fa-th-large"></i>
+                    <span>داشبۆرد</span>
+                </div>
+                <div class="nav-item" data-tab="signals">
+                    <i class="fas fa-signal-stream"></i>
+                    <span>سیگناڵەکان</span>
+                </div>
+                <div class="nav-item" data-tab="history">
+                    <i class="fas fa-history"></i>
+                    <span>مێژوو</span>
+                </div>
+                <div class="nav-item" data-tab="settings">
+                    <i class="fas fa-cog"></i>
+                    <span>ڕێکخستن</span>
+                </div>
+            </nav>
+
+
+        </aside>
+
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="header-left">
+                    <!-- Unified Trading Controls Row -->
+                    <div class="controls-row">
+                        <!-- 1. Timer Selector -->
+                        <div class="timeframe-container">
+                            <button class="trading-btn" id="timerToggleBtn">
+                                <i class="far fa-clock"></i>
+                                <span>دیاریکردنی کات</span>
+                            </button>
+                            <div class="timer-panel" id="timerPanel">
+                                <!-- Existing timer content ... -->
+                                <div class="timer-numeric">
+                                    <div class="timer-col">
+                                        <button class="t-btn" id="hPlus">+</button>
+                                        <span id="hVal">00</span>
+                                        <button class="t-btn" id="hMinus">-</button>
+                                    </div>
+                                    <span class="t-sep">:</span>
+                                    <div class="timer-col">
+                                        <button class="t-btn" id="mPlus">+</button>
+                                        <span id="mVal">01</span>
+                                        <button class="t-btn" id="mMinus">-</button>
+                                    </div>
+                                    <span class="t-sep">:</span>
+                                    <div class="timer-col">
+                                        <button class="t-btn" id="sPlus">+</button>
+                                        <span id="sVal">00</span>
+                                        <button class="t-btn" id="sMinus">-</button>
+                                    </div>
+                                </div>
+                                <div class="timer-presets" id="timerPresets">
+                                    <button class="p-btn active" data-val="1M">M1</button>
+                                    <button class="p-btn" data-val="3M">M3</button>
+                                    <button class="p-btn" data-val="5M">M5</button>
+                                    <button class="p-btn" data-val="15S">S15</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2. Asset Selector -->
+                        <div class="asset-selector-container">
+                            <div class="trading-btn" id="assetTrigger">
+                                <i class="fas fa-chart-line"></i>
+                                <span id="activePairText">EUR/USD OTC</span>
+                                <i class="fas fa-caret-down"></i>
+                            </div>
+
+                            <!-- Dropdown Overlay -->
+                            <div class="asset-picker-overlay" id="assetPicker">
+                                <div class="asset-picker-sidebar">
+                                    <button class="cat-btn active" data-cat="currencies"><i
+                                            class="fas fa-dollar-sign"></i> Currencies</button>
+                                    <button class="cat-btn" data-cat="crypto"><i class="fab fa-bitcoin"></i>
+                                        Crypto</button>
+                                    <button class="cat-btn" data-cat="commodities"><i class="fas fa-tint"></i>
+                                        Commodities</button>
+                                    <button class="cat-btn" data-cat="stocks"><i class="fas fa-file-alt"></i>
+                                        Stocks</button>
+                                    <button class="cat-btn" data-cat="indices"><i class="fas fa-chart-line"></i>
+                                        Indices</button>
+                                </div>
+                                <div class="asset-picker-main">
+                                    <div class="asset-search-container">
+                                        <div class="asset-search">
+                                            <input type="text" id="assetSearchInput" placeholder="گەڕان بۆ دراوەکان..."
+                                                onkeyup="renderAssets()">
+                                            <i class="fas fa-search"></i>
+                                        </div>
+                                    </div>
+                                    <div class="asset-header">
+                                        <span></span> <!-- For star -->
+                                        <span>دراو</span>
+                                        <span>ناوی دراو</span>
+                                        <span style="text-align: right;">قازانج</span>
+                                    </div>
+                                    <div class="asset-list" id="fullAssetList"></div>
+                                    <div class="asset-footnote">
+                                        OTC quotes are provided directly by international banks, liquidity providers and
+                                        market makers without the supervision of an exchange.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3. Market Live Clock -->
+                        <div class="market-status">
+                            <span id="currentTime">00:00:00</span>
+                            <span class="status-dot"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="user-profile">
+                    <div class="notification-bell" id="notifBell">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge" id="notifBadge" style="display: none;">0</span>
+
+                        <!-- Dropdown -->
+                        <div class="notif-dropdown" id="notifDropdown">
+                            <div class="notif-header">
+                                <h4>ئاگادارکردنەوەکان</h4>
+                                <button onclick="markAllRead()" class="mark-read-btn"><i
+                                        class="fas fa-check-double"></i></button>
+                            </div>
+                            <div class="notif-list" id="notifList">
+                                <div class="empty-notif">
+                                    <p>هیچ ئاگادارکردنەوەیەک نییە</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="profile-info">
+                        <span class="user-name" id="userNameDisplay">بەکارھێنەر</span>
+                        <div class="user-avatar" id="userAvatar"></div>
+                    </div>
+                    <div class="logout-btn" onclick="logout()" title="چوونەدەرەوە">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </div>
+                </div>
+            </header>
+
+            <!-- DASHBOARD SECTION -->
+            <section id="dashboard-section" class="content-section active">
+                <div class="dashboard-grid">
+                    <!-- Main Signal Card -->
+                    <div class="card signal-card animate-fade-in" id="activeSignal">
+                        <div class="card-header">
+                            <div class="pair-info">
+                                <h2 id="activePairName">EUR/USD</h2>
+                                <span class="pair-type">بەرزبوونەوە/نزمبوونەوە</span>
+                            </div>
+                            <div class="timeframe-container">
+                                <button class="timer-toggle-btn" id="timerToggle">
+                                    <i class="fas fa-clock"></i>
+                                    <span>دیاریکردنی کات</span>
+                                </button>
+
+                                <div class="timer-panel" id="timerPanel">
+                                    <div class="timer-numeric">
+                                        <div class="timer-col">
+                                            <button class="t-btn" id="hPlus">+</button>
+                                            <span id="hVal">00</span>
+                                            <button class="t-btn" id="hMinus">-</button>
+                                        </div>
+                                        <span class="t-sep">:</span>
+                                        <div class="timer-col">
+                                            <button class="t-btn" id="mPlus">+</button>
+                                            <span id="mVal">01</span>
+                                            <button class="t-btn" id="mMinus">-</button>
+                                        </div>
+                                        <span class="t-sep">:</span>
+                                        <div class="timer-col">
+                                            <button class="t-btn" id="sPlus">+</button>
+                                            <span id="sVal">00</span>
+                                            <button class="t-btn" id="sMinus">-</button>
+                                        </div>
+                                    </div>
+                                    <div class="timer-presets" id="timerPresets">
+                                        <button class="p-btn" data-val="15S">S15</button>
+                                        <button class="p-btn" data-val="30S">S30</button>
+                                        <button class="p-btn" data-val="3S">S3</button>
+                                        <button class="p-btn" data-val="5M">M5</button>
+                                        <button class="p-btn" data-val="3M">M3</button>
+                                        <button class="p-btn active" data-val="1M">M1</button>
+                                        <button class="p-btn" data-val="4H">H4</button>
+                                        <button class="p-btn" data-val="1H">H1</button>
+                                        <button class="p-btn" data-val="30M">M30</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="signal-display">
+                            <div class="signal-type" id="signalAction">
+                                <span class="action-label">شیکاری دەکرێت...</span>
+                                <div class="action-icon">
+                                    <i class="fas fa-sync fa-spin"></i>
+                                </div>
+                            </div>
+
+                            <div class="signal-details">
+                                <div class="detail-item">
+                                    <span class="label">کاتی کڕین</span>
+                                    <span class="value" id="entryTime">--:--:--</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="label">کاتی تەواوبوون</span>
+                                    <span class="value" id="expiryTime">--:--:--</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="label">ڕێژەی دڵنیایی</span>
+                                    <div class="confidence-bar">
+                                        <div class="progress" id="confidenceLevel" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="live-price" id="priceDisplay">
+                            <span class="price-val">1.08542</span>
+                            <span class="price-change positive">+0.00012</span>
+                        </div>
+                    </div>
+
+                    <!-- Technical Indicators Chart -->
+                    <div class="card chart-card">
+                        <div class="card-header">
+                            <h3>شیکاری تەکنیکی</h3>
+                            <div class="chart-controls">
+                                <span class="indicator-tag">RSI: <span id="rsiValue">52</span></span>
+                                <span class="indicator-tag">MA: <span id="maValue">Bullish</span></span>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="miniChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Signal History (Side) -->
+                    <div class="card history-card">
+                        <div class="card-header">
+                            <h3>دوایین سیگناڵەکان</h3>
+                            <a href="#" class="view-all" onclick="showTab('history')">هەمووی</a>
+                        </div>
+                        <div class="history-list" id="signalHistory">
+                            <!-- History items will be injected here -->
+                        </div>
+                    </div>
+
+                    <!-- AI Analysis Insights -->
+                    <div class="card insights-card">
+                        <div class="card-header">
+                            <h3>زانیاری بازاڕ</h3>
+                        </div>
+                        <div class="insights-content">
+                            <div class="insight-item">
+                                <div class="insight-icon"><i class="fas fa-lightbulb"></i></div>
+                                <div class="insight-text">
+                                    <h4>ترێندی ئێستا</h4>
+                                    <p id="trendText">بازاڕ لە دۆخی بەرزبوونەوەیەکی جێگیردایە (Uptrend).</p>
+                                </div>
+                            </div>
+                            <div class="insight-item">
+                                <div class="insight-icon"><i class="fas fa-shield-alt"></i></div>
+                                <div class="insight-text">
+                                    <h4>ئاستی مەترسی</h4>
+                                    <p>مەترسی مامناوەندە، باشترە ئاگاداری قەبارەی وەبەرهێنان بیت.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SIGNALS SECTION -->
+            <section id="signals-section" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-signal-stream"></i> سیگناڵەکان</h2>
+                    <p>لیستی هەموو سیگناڵە چالاکەکان</p>
+                </div>
+                <div class="signals-grid-full" id="fullSignalsList">
+                    <div class="empty-state">
+                        <i class="fas fa-radar"></i>
+                        <p>هیچ سیگناڵێکی چالاک نییە لەم کاتەدا</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- HISTORY SECTION -->
+            <section id="history-section" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-history"></i> مێژووی سیگناڵەکان</h2>
+                    <p>تەواوی مێژووی شیکارییەکانی پێشوو</p>
+                </div>
+                <div class="card history-full-card">
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th>کات</th>
+                                <th>جوت دراو</th>
+                                <th>جۆر</th>
+                                <th>نرخ</th>
+                                <th>ئەنجام</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fullHistoryBody">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- SETTINGS SECTION -->
+            <section id="settings-section" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-cog"></i> ڕێکخستنەکان</h2>
+                    <p>بەڕێوەبردنی ئەکاونت و ڕووکار</p>
+                </div>
+                <div class="settings-grid">
+                    <div class="card settings-card">
+                        <h3>وێنەی پڕۆفایل</h3>
+                        <div class="profile-upload-container">
+                            <div class="avatar-large" id="settingsAvatar"></div>
+                            <div class="upload-controls">
+                                <label for="avatarUpload" class="btn-secondary">
+                                    <i class="fas fa-camera"></i> گۆڕینی وێنە
+                                </label>
+                                <input type="file" id="avatarUpload" accept="image/*" hidden>
+                                <p class="text-muted text-sm">تەنها وێنەی JPG, PNG</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card settings-card">
+                        <h3>زانیاری کەسی</h3>
+                        <div class="form-group">
+                            <label>ناو</label>
+                            <input type="text" id="settingsName" value="DILON User">
+                        </div>
+                        <div class="form-group">
+                            <label>ئیمێڵ</label>
+                            <input type="email" id="settingsEmail" value="user@example.com" disabled
+                                title="ناکرێت ئیمێڵ بگۆڕدرێت">
+                        </div>
+                        <button class="btn-primary w-100" id="saveProfileBtn">
+                            <i class="fas fa-save"></i> پاشەکەوتکردنی گۆڕانکارییەکان
+                        </button>
+                    </div>
+                    <div class="card settings-card">
+                        <h3>ئاسایش</h3>
+                        <button class="btn-primary" onclick="alert('بە زوویی بەردەست دەبێت')">گۆڕینی وشەی
+                            تێنەپەڕ</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals / Overlays -->
+    <div id="loader" class="loader-overlay" onclick="this.style.display='none'">
+        <div class="trading-loader"></div>
+        <p>خەریکی وەرگرتنی زانیارییەکانین...</p>
+        <button
+            style="margin-top: 20px; padding: 10px 20px; background: #00ff88; border: none; border-radius: 8px; cursor: pointer; color: black; font-weight: bold;">دەستپێکردن</button>
+    </div>
+
+    <!-- Notification Detail Modal -->
+    <div id="notificationModal" class="modal">
+        <div class="modal-content">
+            <h2 id="modalNotifTitle" style="color: var(--primary-blue); margin-bottom: 15px;"></h2>
+            <div id="modalNotifDate" style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px;"></div>
+            <p id="modalNotifMessage"
+                style="line-height: 1.6; font-size: 1.1rem; color: var(--text-main); white-space: pre-wrap;"></p>
+            <div class="modal-actions" style="margin-top: 30px; text-align: left;">
+                <button class="btn btn-secondary" onclick="closeNotificationModal()">
+                    <i class="fas fa-times"></i> داخستن
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
